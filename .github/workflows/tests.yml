@@ -1,0 +1,37 @@
+name: Offline Python tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run core regression tests (network restricted)
+        run: python run_core_tests.py
+      - name: Run offline unit and safety tests
+        run: python -m unittest discover -v
+      - name: Run synthetic-data demonstration
+        run: python demo_offline.py > demo-payload.json
+      - name: Verify demonstration output
+        run: |
+          python - <<'PY'
+          import json
+          with open("demo-payload.json") as f:
+              data = json.load(f)
+          assert data["mode"] == "OFFLINE_DEMO"
+          assert set(data["dashboard"]["assets"]) == {"GOLD", "BTC", "ETH"}
+          print("Verified 3 synthetic asset payloads; no live connection.")
+          PY
