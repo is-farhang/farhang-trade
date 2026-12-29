@@ -1,0 +1,85 @@
+{
+  "timezone": "UTC",
+  "coverageThroughUTC": "2026-12-31T23:59:59+00:00",
+  "sources": [
+    "https://www.bls.gov/schedule/news_release/bls.ics",
+    "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  ],
+  "events": [
+    {
+      "id": "nfp-2026-09-04",
+      "name": "US Employment Situation (NFP)",
+      "timestampUTC": "2026-09-04T12:30:00+00:00"
+    },
+    {
+      "id": "ppi-2026-09-10",
+      "name": "US Producer Price Index",
+      "timestampUTC": "2026-09-10T12:30:00+00:00"
+    },
+    {
+      "id": "cpi-2026-09-11",
+      "name": "US Consumer Price Index",
+      "timestampUTC": "2026-09-11T12:30:00+00:00"
+    },
+    {
+      "id": "fomc-2026-09-16",
+      "name": "Federal Reserve FOMC Decision",
+      "timestampUTC": "2026-09-16T18:00:00+00:00"
+    },
+    {
+      "id": "nfp-2026-10-02",
+      "name": "US Employment Situation (NFP)",
+      "timestampUTC": "2026-10-02T12:30:00+00:00"
+    },
+    {
+      "id": "cpi-2026-10-14",
+      "name": "US Consumer Price Index",
+      "timestampUTC": "2026-10-14T12:30:00+00:00"
+    },
+    {
+      "id": "ppi-2026-10-15",
+      "name": "US Producer Price Index",
+      "timestampUTC": "2026-10-15T12:30:00+00:00"
+    },
+    {
+      "id": "fomc-2026-10-28",
+      "name": "Federal Reserve FOMC Decision",
+      "timestampUTC": "2026-10-28T18:00:00+00:00"
+    },
+    {
+      "id": "nfp-2026-11-06",
+      "name": "US Employment Situation (NFP)",
+      "timestampUTC": "2026-11-06T13:30:00+00:00"
+    },
+    {
+      "id": "cpi-2026-11-10",
+      "name": "US Consumer Price Index",
+      "timestampUTC": "2026-11-10T13:30:00+00:00"
+    },
+    {
+      "id": "ppi-2026-11-13",
+      "name": "US Producer Price Index",
+      "timestampUTC": "2026-11-13T13:30:00+00:00"
+    },
+    {
+      "id": "nfp-2026-12-04",
+      "name": "US Employment Situation (NFP)",
+      "timestampUTC": "2026-12-04T13:30:00+00:00"
+    },
+    {
+      "id": "fomc-2026-12-09",
+      "name": "Federal Reserve FOMC Decision",
+      "timestampUTC": "2026-12-09T19:00:00+00:00"
+    },
+    {
+      "id": "cpi-2026-12-10",
+      "name": "US Consumer Price Index",
+      "timestampUTC": "2026-12-10T13:30:00+00:00"
+    },
+    {
+      "id": "ppi-2026-12-15",
+      "name": "US Producer Price Index",
+      "timestampUTC": "2026-12-15T13:30:00+00:00"
+    }
+  ]
+}

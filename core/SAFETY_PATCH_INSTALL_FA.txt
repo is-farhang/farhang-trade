@@ -1,0 +1,30 @@
+نصب وصلهٔ ایمنی — بدون تغییر تنظیمات و سابقهٔ معاملات
+
+این بسته فقط فایل‌های کد و تست را جایگزین می‌کند. فایل‌های زیر داخل بسته نیستند
+و بنابراین تغییر نمی‌کنند:
+- operator_settings.json
+- runtime_control.json
+- فایل‌های پوزیشن، سفارش، تاریخچه و مجوز REAL
+- .env و کلیدهای API
+
+پیش‌شرط:
+در داشبورد Execution OFF و Entries Paused باشد. سپس Safe stop runner را بزنید.
+اگر Safe stop غیرفعال است یا سفارش Pending/Uncertain دیده می‌شود، نصب نکنید.
+
+پس از دانلود gold-agent-safety-patch.zip، این دستور را یک‌جا در Terminal اجرا کنید:
+
+cd "$HOME/Documents/etoro-trading-agent-clean" && \
+mkdir -p "$HOME/Documents/gold-agent-code-backup-20260907" && \
+cp agent_runner.py check_demo_status.py dashboard_control.py demo_executor.py macro_agent.py trade_guard.py test_clean_agent.py test_dashboard.py "$HOME/Documents/gold-agent-code-backup-20260907/" && \
+unzip -o "$HOME/Downloads/gold-agent-safety-patch.zip" -d "$HOME/Documents/etoro-trading-agent-clean" && \
+.venv/bin/python3 validate_clean_project.py
+
+نتیجهٔ درست در انتها:
+Ran 49 tests ... OK
+PASS: structure, syntax, secrets, strategy, risk, freshness, and JSON tests
+
+بعد از PASS، start_dashboard.command را باز کنید. برای REAL ترتیب ایمن این است:
+Runner STOPPED + Entries Paused + بدون Pending/Open -> Arm Real trading -> Start runner -> Resume REAL entries
+
+اگر مرحلهٔ Arm پیام eligibility داد، REAL را روشن نکنید؛ پیام یعنی API حساب شما
+GOLD.24-7 را با پروفایل $50 / X20 برای هر دو جهت LONG و SHORT مجاز نکرده است.

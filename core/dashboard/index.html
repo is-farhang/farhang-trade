@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Local control dashboard for the GOLD Demo and Real trading agent"
+    />
+    <title>GOLD Control</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Dashboard navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">Au</div>
+          <div>
+            <strong>GOLD CONTROL</strong>
+            <span>Local operator console</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="overview">Overview</button>
+          <button class="nav-item" data-view="positions">Positions</button>
+          <button class="nav-item" data-view="performance">Performance</button>
+          <button class="nav-item" data-view="signals">Signals</button>
+          <button class="nav-item eth-nav" data-view="eth">ETH Monitor</button>
+          <button class="nav-item eth-nav" data-view="btc">BTC Monitor</button>
+          <button class="nav-item longterm-nav" data-view="long-term">Long-Term</button>
+          <button class="nav-item" data-view="risk">Risk &amp; Events</button>
+          <button class="nav-item" data-view="controls">Control Center</button>
+          <button class="nav-item" data-view="settings">Settings</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="lock-row"><span class="lock-icon">◆</span> Real requires explicit arm</div>
+          <span>Bound to this Mac only</span>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="mode-eyebrow">LIVE GOLD OPERATIONS</p>
+            <h1 id="view-title">Overview</h1>
+          </div>
+          <div class="top-status">
+            <div class="status-pill" id="runner-status"><i></i><span>Runner —</span></div>
+            <div class="status-pill" id="mode-status"><i></i><span>Mode —</span></div>
+            <div class="status-pill" id="execution-status"><i></i><span>Execution —</span></div>
+            <time id="dubai-clock">Dubai —</time>
+          </div>
+        </header>
+
+        <div class="connection-banner hidden" id="connection-banner" role="alert">
+          Dashboard data is temporarily unavailable. Retrying…
+        </div>
+
+        <section class="view active" data-panel="overview">
+          <div class="metric-grid">
+            <article class="metric-card primary">
+              <span>Open P/L</span>
+              <strong id="floating-pnl">$0.00</strong>
+              <small id="open-count">0 managed positions</small>
+            </article>
+            <article class="metric-card">
+              <span>After safety reset</span>
+              <strong id="reset-pnl">$0.00</strong>
+              <small id="reset-count">0 closed trades</small>
+            </article>
+            <article class="metric-card">
+              <span>Win rate</span>
+              <strong id="win-rate">0.0%</strong>
+              <small id="win-loss">0 wins · 0 losses</small>
+            </article>
+            <article class="metric-card">
+              <span>Final decision</span>
+              <strong id="decision-label">WAIT</strong>
+              <small id="decision-score">0.0% confidence</small>
+            </article>
+          </div>
+
+          <div class="content-grid split">
+            <article class="panel decision-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">DECISION ENGINE</p>
+                  <h2>Signal alignment</h2>
+                </div>
+                <span class="freshness" id="decision-freshness">—</span>
+              </div>
+              <div class="score-ring" id="score-ring">
+                <div><strong id="ring-score">0%</strong><span>confidence</span></div>
+              </div>
+              <div class="signal-bars">
+                <div class="signal-row">
+                  <span>Technical</span><div><i id="tech-bar"></i></div><b id="tech-value">0.00</b>
+                </div>
+                <div class="signal-row">
+                  <span>Macro</span><div><i id="macro-bar"></i></div><b id="macro-value">0.00</b>
+                </div>
+                <div class="signal-row">
+                  <span>News</span><div><i id="news-bar"></i></div><b id="news-value">0.00</b>
+                </div>
+              </div>
+              <p class="panel-note" id="decision-reason">Waiting for a fresh decision.</p>
+            </article>
+
+            <article class="panel risk-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">SAFETY LAYER</p>
+                  <h2>Risk status</h2>
+                </div>
+                <span class="health-badge" id="risk-health">CHECKING</span>
+              </div>
+              <div class="risk-list">
+                <div><span>Risk circuit</span><strong id="circuit-value">—</strong></div>
+                <div><span>Event window</span><strong id="event-value">—</strong></div>
+                <div><span>Next high-impact event</span><strong id="next-event-value">—</strong></div>
+                <div><span>Pending order</span><strong id="pending-value">—</strong></div>
+              </div>
+              <div class="event-callout" id="event-callout">
+                <span>Calendar protection</span>
+                <strong>30m before · 30m after · exit 5m before</strong>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">MANAGED BY AGENT</p><h2>Open positions</h2></div>
+              <span class="muted" id="positions-updated">Live JSON state</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Side</th><th>Margin</th><th>Open P/L</th><th>Peak</th><th>Floor</th><th>Max loss</th><th>State</th></tr></thead>
+                <tbody id="positions-body"></tbody>
+              </table>
+              <div class="empty-state" id="positions-empty">No managed position is open.</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-panel="positions">
+          <article class="panel page-panel">
+            <div class="panel-heading"><div><p class="eyebrow">LIVE RISK MANAGEMENT</p><h2>Managed positions</h2></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Asset</th><th>Side</th><th>Entry</th><th>Broker stop</th><th>Open P/L</th><th>Peak</th><th>Protected floor</th><th>State</th></tr></thead>
+                <tbody id="positions-detail-body"></tbody>
+              </table>
+              <div class="empty-state" id="positions-detail-empty">No managed position is open.</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-panel="performance">
+          <div class="content-grid split">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><p class="eyebrow">AFTER SAFETY RESET</p><h2>Cumulative realized P/L</h2></div></div>
+              <canvas id="equity-chart" height="250" aria-label="Cumulative profit and loss chart"></canvas>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">QUALITY</p><h2>Trade metrics</h2></div></div>
+              <div class="stat-matrix">
+                <div><span>Profit factor</span><strong id="profit-factor">—</strong></div>
+                <div><span>Average win</span><strong id="average-win">$0.00</strong></div>
+                <div><span>Average loss</span><strong id="average-loss">$0.00</strong></div>
+                <div><span>Best trade</span><strong id="best-trade">$0.00</strong></div>
+                <div><span>Worst trade</span><strong id="worst-trade">$0.00</strong></div>
+                <div><span>Dubai today</span><strong id="today-pnl">$0.00</strong></div>
+              </div>
+            </article>
+          </div>
+          <article class="panel page-panel">
+            <div class="panel-heading"><div><p class="eyebrow">RECENT CLOSES</p><h2>Trade history</h2></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Position</th><th>Side</th><th>Margin</th><th>Entry</th><th>Exit</th><th>P/L</th><th>Reason</th><th>Closed</th></tr></thead>
+                <tbody id="history-body"></tbody>
+              </table>
+              <div class="empty-state" id="history-empty">No reconciled trade after the safety reset.</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-panel="signals">
+          <div class="content-grid thirds">
+            <article class="panel signal-card"><p class="eyebrow">TECHNICAL</p><h2 id="technical-signal">WAIT</h2><dl id="technical-details"></dl></article>
+            <article class="panel signal-card"><p class="eyebrow">AI NEWS</p><h2 id="news-bias">NEUTRAL</h2><dl id="news-details"></dl></article>
+            <article class="panel signal-card"><p class="eyebrow">MACRO</p><h2 id="macro-heading">SNAPSHOT</h2><dl id="macro-details"></dl></article>
+          </div>
+        </section>
+
+        <section class="view" data-panel="eth">
+          <div class="eth-readonly-banner">
+            <div>
+              <p class="eyebrow eth-eyebrow">ETHEREUM OBSERVER</p>
+              <h2>Technical · Macro · News</h2>
+            </div>
+            <span class="eth-readonly-badge">READ ONLY · NO TRADE ACCESS</span>
+          </div>
+
+          <article class="panel decision-panel eth-alignment-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow eth-eyebrow">ETH READ-ONLY OUTLOOK</p>
+                <h2>Signal alignment</h2>
+              </div>
+              <span class="freshness" id="eth-alignment-updated">—</span>
+            </div>
+            <div class="score-ring eth-score-ring" id="eth-score-ring">
+              <div><strong id="eth-ring-score">0%</strong><span>confidence</span></div>
+            </div>
+            <div class="signal-bars">
+              <div class="signal-row">
+                <span>Technical</span><div><i id="eth-tech-bar"></i></div><b id="eth-tech-value">0.00</b>
+              </div>
+              <div class="signal-row">
+                <span>Macro</span><div><i id="eth-macro-bar"></i></div><b id="eth-macro-value">0.00</b>
+              </div>
+              <div class="signal-row">
+                <span>News</span><div><i id="eth-news-bar"></i></div><b id="eth-news-value">0.00</b>
+              </div>
+            </div>
+            <p class="panel-note" id="eth-alignment-reason">Waiting for all three live ETH inputs.</p>
+          </article>
+
+          <div class="metric-grid eth-metric-grid">
+            <article class="metric-card eth-primary">
+              <span>ETH midpoint</span>
+              <strong id="eth-price">—</strong>
+              <small id="eth-spread">Spread —</small>
+            </article>
+            <article class="metric-card">
+              <span>Technical</span>
+              <strong id="eth-technical-summary">WAIT</strong>
+              <small id="eth-technical-updated">Waiting for data</small>
+            </article>
+            <article class="metric-card">
+              <span>Macro</span>
+              <strong id="eth-macro-summary">NEUTRAL</strong>
+              <small id="eth-macro-updated">Waiting for data</small>
+            </article>
+            <article class="metric-card">
+              <span>AI News</span>
+              <strong id="eth-news-summary">NEUTRAL</strong>
+              <small id="eth-news-updated">Waiting for data</small>
+            </article>
+          </div>
+
+          <div class="content-grid thirds">
+            <article class="panel signal-card eth-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">ETH TECHNICAL</p><h2 id="eth-technical-signal">WAIT</h2></div>
+                <span class="health-badge" id="eth-technical-health">CHECKING</span>
+              </div>
+              <dl id="eth-technical-details"></dl>
+            </article>
+            <article class="panel signal-card eth-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">ETH MACRO</p><h2 id="eth-macro-bias">NEUTRAL</h2></div>
+                <span class="health-badge" id="eth-macro-health">CHECKING</span>
+              </div>
+              <dl id="eth-macro-details"></dl>
+            </article>
+            <article class="panel signal-card eth-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">ETH AI NEWS</p><h2 id="eth-news-bias">NEUTRAL</h2></div>
+                <span class="health-badge" id="eth-news-health">CHECKING</span>
+              </div>
+              <dl id="eth-news-details"></dl>
+            </article>
+          </div>
+
+          <p class="eth-safety-note">
+            ETH is observation-only. It is excluded from ACTIVE_ASSETS and cannot reach the decision, order, reversal, or position-management paths.
+          </p>
+        </section>
+
+        <section class="view" data-panel="btc">
+          <div class="eth-readonly-banner">
+            <div>
+              <p class="eyebrow eth-eyebrow">BITCOIN MARKET OVERVIEW</p>
+              <h2>Technical 65% · Macro 20% · AI News 15%</h2>
+            </div>
+            <span class="eth-readonly-badge">READ ONLY · NO TRADE ACCESS</span>
+          </div>
+
+          <article class="panel decision-panel eth-alignment-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow eth-eyebrow">BTC FINAL OVERVIEW</p>
+                <h2 id="btc-alignment-direction">WAIT</h2>
+              </div>
+              <span class="freshness" id="btc-alignment-updated">—</span>
+            </div>
+            <div class="score-ring eth-score-ring" id="btc-score-ring">
+              <div><strong id="btc-ring-score">0%</strong><span>confidence</span></div>
+            </div>
+            <div class="signal-bars">
+              <div class="signal-row">
+                <span>Technical · 65%</span><div><i id="btc-tech-bar"></i></div><b id="btc-tech-value">0.00</b>
+              </div>
+              <div class="signal-row">
+                <span>Macro · 20%</span><div><i id="btc-macro-bar"></i></div><b id="btc-macro-value">0.00</b>
+              </div>
+              <div class="signal-row">
+                <span>AI News · 15%</span><div><i id="btc-news-bar"></i></div><b id="btc-news-value">0.00</b>
+              </div>
+            </div>
+            <p class="panel-note" id="btc-alignment-reason">Waiting for all three live BTC inputs.</p>
+          </article>
+
+          <article class="panel signal-card eth-card">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow eth-eyebrow">BTC ADAPTIVE TRADE PLAN · INFORMATION ONLY</p>
+                <h2 id="btc-plan-status">WAIT</h2>
+              </div>
+              <span class="freshness" id="btc-plan-updated">—</span>
+            </div>
+            <div class="long-term-summary">
+              <div><span>Direction</span><strong id="btc-plan-direction">WAIT</strong></div>
+              <div><span>Timeframe</span><strong id="btc-plan-timeframe">NONE</strong></div>
+              <div><span>Expected hold</span><strong id="btc-plan-hold">—</strong></div>
+              <div><span>Pressure up</span><strong id="btc-plan-up">—</strong></div>
+              <div><span>Pressure down</span><strong id="btc-plan-down">—</strong></div>
+            </div>
+            <dl id="btc-plan-details"></dl>
+            <p class="panel-note">Entry requires timeframe agreement. Levels are volatility-based estimates, not guaranteed prices. BTC remains read-only and cannot place, edit, or close a trade.</p>
+          </article>
+
+          <div class="metric-grid eth-metric-grid">
+            <article class="metric-card eth-primary">
+              <span>BTC midpoint</span>
+              <strong id="btc-live-price">—</strong>
+              <small id="btc-live-spread">Spread —</small>
+            </article>
+            <article class="metric-card">
+              <span>Technical</span>
+              <strong id="btc-technical-summary">WAIT</strong>
+              <small id="btc-technical-updated">Waiting for data</small>
+            </article>
+            <article class="metric-card">
+              <span>Macro</span>
+              <strong id="btc-macro-summary">NEUTRAL</strong>
+              <small id="btc-macro-updated">Waiting for data</small>
+            </article>
+            <article class="metric-card">
+              <span>AI News</span>
+              <strong id="btc-news-summary">NEUTRAL</strong>
+              <small id="btc-news-updated">Waiting for data</small>
+            </article>
+          </div>
+
+          <div class="content-grid thirds">
+            <article class="panel signal-card eth-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">BTC TECHNICAL · 65%</p><h2 id="btc-technical-signal">WAIT</h2></div>
+                <span class="health-badge" id="btc-technical-health">CHECKING</span>
+              </div>
+              <dl id="btc-technical-details"></dl>
+            </article>
+            <article class="panel signal-card eth-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">BTC MACRO · 20%</p><h2 id="btc-macro-bias">NEUTRAL</h2></div>
+                <span class="health-badge" id="btc-macro-health">CHECKING</span>
+              </div>
+              <dl id="btc-macro-details"></dl>
+            </article>
+            <article class="panel signal-card eth-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">BTC AI NEWS · 15%</p><h2 id="btc-news-bias">NEUTRAL</h2></div>
+                <span class="health-badge" id="btc-news-health">CHECKING</span>
+              </div>
+              <dl id="btc-news-details"></dl>
+            </article>
+          </div>
+
+          <p class="eth-safety-note">
+            The BTC Final Overview is a short-term weighted read-only view. The 15m/1h/4h/1D page is a separate trend horizon, so disagreement can legitimately occur. Neither view can trade or affect the GOLD agent.
+          </p>
+        </section>
+
+        <section class="view" data-panel="long-term">
+          <div class="eth-readonly-banner longterm-banner">
+            <div>
+              <p class="eyebrow">MULTI-TIMEFRAME OBSERVER</p>
+              <h2>GOLD + ETH + BTC · 15m / 1h / 4h / 1D</h2>
+            </div>
+            <span class="eth-readonly-badge">READ ONLY · NO TRADE ACCESS</span>
+          </div>
+
+          <div class="long-term-grid">
+            <article class="panel long-term-asset gold-long-term">
+              <div class="panel-heading">
+                <div><p class="eyebrow">GOLD LONG-TIME OUTLOOK</p><h2 id="lt-gold-bias">WAITING</h2></div>
+                <span class="health-badge" id="lt-gold-health">CHECKING</span>
+              </div>
+              <div class="long-term-summary">
+                <div><span>Trend strength</span><strong id="lt-gold-strength">0%</strong></div>
+                <div><span>Score</span><strong id="lt-gold-score">+0.00</strong></div>
+                <div><span>Updated</span><strong id="lt-gold-updated">—</strong></div>
+              </div>
+              <div class="timeframe-grid" id="lt-gold-timeframes"></div>
+              <p class="panel-note" id="lt-gold-reason">Waiting for completed GOLD candles.</p>
+            </article>
+
+            <article class="panel long-term-asset eth-long-term">
+              <div class="panel-heading">
+                <div><p class="eyebrow eth-eyebrow">ETH LONG-TIME OUTLOOK</p><h2 id="lt-eth-bias">WAITING</h2></div>
+                <span class="health-badge" id="lt-eth-health">CHECKING</span>
+              </div>
+              <div class="long-term-summary">
+                <div><span>Trend strength</span><strong id="lt-eth-strength">0%</strong></div>
+                <div><span>Score</span><strong id="lt-eth-score">+0.00</strong></div>
+                <div><span>Updated</span><strong id="lt-eth-updated">—</strong></div>
+              </div>
+              <div class="timeframe-grid" id="lt-eth-timeframes"></div>
+              <p class="panel-note" id="lt-eth-reason">Waiting for completed ETH candles.</p>
+            </article>
+
+            <article class="panel long-term-asset btc-long-term">
+              <div class="panel-heading">
+                <div><p class="eyebrow">BITCOIN OVERVIEW</p><h2 id="lt-btc-bias">WAITING</h2></div>
+                <span class="health-badge" id="lt-btc-health">CHECKING</span>
+              </div>
+              <div class="long-term-summary">
+                <div><span>Confidence</span><strong id="lt-btc-strength">0%</strong></div>
+                <div><span>Score</span><strong id="lt-btc-score">+0.00</strong></div>
+                <div><span>Updated</span><strong id="lt-btc-updated">—</strong></div>
+              </div>
+              <div class="timeframe-grid" id="lt-btc-timeframes"></div>
+              <p class="panel-note" id="lt-btc-reason">Waiting for completed BTC candles.</p>
+            </article>
+          </div>
+
+          <p class="eth-safety-note">
+            Informational trend view only. BTC is read-only and cannot place, edit, or close any trade. The GOLD decision and execution engine is unchanged.
+          </p>
+        </section>
+
+        <section class="view" data-panel="risk">
+          <div class="content-grid split">
+            <article class="panel page-panel"><div class="panel-heading"><div><p class="eyebrow">LIVE GUARDS</p><h2>Protection status</h2></div></div><div class="risk-list large" id="risk-detail-list"></div></article>
+            <article class="panel page-panel"><div class="panel-heading"><div><p class="eyebrow">CALENDAR</p><h2>Next protected event</h2></div></div><div class="event-detail" id="event-detail"></div></article>
+          </div>
+        </section>
+
+        <section class="view" data-panel="controls">
+          <article class="panel mode-panel">
+            <div class="panel-heading"><div><p class="eyebrow">TRADING MODE</p><h2>Choose Demo or Real</h2></div><span class="health-badge" id="mode-health">CHECKING</span></div>
+            <p class="control-intro">Mode changes require the runner stopped, entries paused, zero agent positions in both environments, and no unresolved order. Real additionally verifies the live account and requires an expiring typed authorization.</p>
+            <div class="mode-choice-grid">
+              <button class="mode-choice" id="select-demo-button" type="button"><strong>DEMO</strong><span>Virtual-money execution</span><small>Selects Demo and enables Demo execution</small></button>
+              <button class="mode-choice real" id="select-real-button" type="button"><strong>REAL</strong><span>Real-money execution</span><small>Selects Real after read-only account preflight</small></button>
+            </div>
+            <div class="real-arm-card">
+              <div>
+                <strong>Real authorization</strong>
+                <span id="real-auth-detail">Not armed</span>
+              </div>
+              <label class="risk-ack"><input id="real-risk-ack" type="checkbox" /> I understand that Real orders use real money.</label>
+              <button class="primary-action danger-action" id="arm-real-button" type="button">Arm Real trading</button>
+            </div>
+            <div class="real-limit-grid">
+              <div><span>Max Real margin</span><strong id="real-max-trade">—</strong></div>
+              <div><span>Max Real positions</span><strong id="real-max-positions">—</strong></div>
+              <div><span>Daily Real loss cap</span><strong id="real-daily-cap">—</strong></div>
+              <div><span>Authorization</span><strong id="real-auth-hours">—</strong></div>
+            </div>
+            <button class="control-button execution-off" id="disable-execution-button" type="button"><span>Disable all execution</span><small>Immediately pauses new entries and disarms Real; position management continues</small></button>
+          </article>
+          <article class="panel control-panel">
+            <div class="panel-heading"><div><p class="eyebrow">CONTROL CENTER</p><h2>Safety actions</h2></div><span class="health-badge" id="control-health">CHECKING</span></div>
+            <p class="control-intro">Pause blocks only new entries. Open positions continue to be managed. Safe stop and restart are refused while a managed position or unresolved order exists.</p>
+            <div class="control-grid">
+              <button class="control-button pause" id="pause-button"><span>Pause new entries</span><small>Keep managing open positions</small></button>
+              <button class="control-button resume" id="resume-button"><span>Resume entries</span><small>Other risk guards remain active</small></button>
+              <button class="control-button" id="start-button"><span>Start runner</span><small>Validation + single-instance check</small></button>
+              <button class="control-button danger" id="stop-button"><span>Safe stop runner</span><small>Zero managed positions required</small></button>
+              <button class="control-button" id="restart-button"><span>Restart runner</span><small>Zero managed positions required</small></button>
+              <button class="control-button danger" id="circuit-button"><span>Reset risk circuit</span><small>Stopped + paused + reviewed loss</small></button>
+            </div>
+            <div class="control-state" id="control-state">Loading operator state…</div>
+          </article>
+          <article class="panel page-panel">
+            <div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent dashboard actions</h2></div></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Time</th><th>Action</th><th>Outcome</th><th>Details</th></tr></thead><tbody id="audit-body"></tbody></table>
+              <div class="empty-state" id="audit-empty">No dashboard action recorded yet.</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-panel="settings">
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><p class="eyebrow">VALIDATED CONFIGURATION</p><h2>Strategy &amp; risk settings</h2></div><span class="health-badge">DEMO / REAL</span></div>
+            <p class="control-intro">Changes are accepted only while the runner is stopped with zero managed positions and no unresolved order. Every value is range-checked and audited.</p>
+            <form id="settings-form">
+              <div class="settings-grid editable" id="settings-grid"></div>
+              <div class="form-actions"><button class="primary-action" type="submit">Validate &amp; save settings</button><span>Runner restart required after save.</span></div>
+            </form>
+          </article>
+          <article class="panel page-panel">
+            <div class="panel-heading"><div><p class="eyebrow">HIGH-IMPACT USD EVENTS</p><h2>Protected calendar</h2></div><span class="health-badge warning">UTC JSON</span></div>
+            <p class="control-intro">Edit the calendar only from verified official release times. Invalid, empty, or expired calendars are rejected; an unreadable calendar blocks all new entries.</p>
+            <textarea id="event-editor" class="json-editor" spellcheck="false" aria-label="High-impact event calendar JSON"></textarea>
+            <div class="form-actions"><button class="primary-action" id="save-events-button" type="button">Validate &amp; save calendar</button><span id="event-count-label">—</span></div>
+          </article>
+        </section>
+
+        <footer>
+          <span id="last-refresh">Waiting for dashboard data…</span>
+          <span>Loopback only · Mode-isolated state · No credentials exposed</span>
+        </footer>
+      </main>
+    </div>
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

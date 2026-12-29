@@ -1,0 +1,30 @@
+نصب امن نسخه GOLD Dual-Mode Full-Control
+========================================
+
+1) Runner کاملاً خاموش و پوزیشن‌های بروکر و Agent صفر باشند.
+2) فایل‌های پوشه gold-dual-mode-full-control-update-2026-09-04 را روی پروژه کپی کنید:
+   ~/Documents/etoro-trading-agent-clean/
+3) فایل .env و JSONهای فعلی حساب را حذف یا جایگزین نکنید.
+4) اعتبارسنجی:
+   cd ~/Documents/etoro-trading-agent-clean
+   source .venv/bin/activate
+   python3 validate_clean_project.py
+5) خروجی باید 43 تست، OK و PASS نهایی باشد.
+6) داشبورد:
+   python3 -u dashboard_server.py
+7) مرورگر:
+   http://127.0.0.1:8765
+
+حالت تحویلی: DEMO + EXECUTION OFF.
+
+Demo: Pause -> Stop -> SELECT DEMO -> Start -> Resume.
+
+Real: Pause -> Stop -> SELECT REAL -> بررسی سقف‌ها -> تیک پذیرش ریسک ->
+ENABLE REAL GOLD -> Start -> Resume.
+
+انتخاب Real فقط Preflight خواندنی انجام می‌دهد. سفارش واقعی تنها بعد از Arm
+زمان‌دار فعال می‌شود. Disable Execution ورود جدید را فوراً Pause و مجوز Real را
+باطل می‌کند، اما مدیریت پوزیشن باز ادامه دارد.
+
+Safe Stop و Restart تا وقتی پوزیشن Agent یا سفارش نامشخص وجود دارد رد می‌شوند.
+بستن مرورگر، داشبورد یا Runner را متوقف نمی‌کند.
