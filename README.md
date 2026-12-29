@@ -51,7 +51,7 @@ python -m unittest discover -v
 python demo_offline.py
 ```
 
-Verified locally: **64 core regression tests + 8 bridge tests = 72 passing tests**. The demo generates synthetic data and makes no network request. The tests include mocked order and risk-management flows; no broker order is submitted. They do not establish profitability or readiness for live trading. The GitHub workflow repeats these checks.
+Verified locally: **71 core regression tests + 8 bridge tests = 79 passing tests**. The demo generates synthetic data and makes no network request. The tests include mocked order and risk-management flows; no broker order is submitted. They do not establish profitability or readiness for live trading. The GitHub workflow repeats these checks.
 
 ## Safety and reproducibility
 
@@ -64,5 +64,5 @@ In the mobile sync module, configuration is optional for preview; sending to an 
 - Original project files on the user's Mac and uploaded ZIP archives remain unchanged.
 - Omitted private `.env`, broker/account history, runtime JSON, logs, local virtual environment, caches, local locks and historical backup/patch installers; these are not needed for the offline portfolio. The public-event calendar and empty credential template are retained.
 - Removed the sync module's embedded endpoint and two hardcoded credentials. Added offline demo, safety tests, test workflow and preview-only default.
-- Updated one ETH test's synthetic candle fixture to include high/low/open values required by the existing ATR and swing-level calculations. The core trading strategy and order logic were not changed.
+- Updated one ETH test's synthetic candle fixture to include high/low/open values required by the existing ATR and swing-level calculations. The original trading strategy remains unchanged. Real-entry authorization and risk validation now fail closed on malformed inputs, including unknown realized PnL; new offline regression tests verify these cases.
 - No live broker, OpenAI, FRED, or dashboard deployment connection was validated.
