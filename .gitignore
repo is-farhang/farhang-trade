@@ -1,0 +1,32 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secrets*
+*credentials*
+# Runtime data and local/private logs
+*.log
+*history.json
+*_snapshot.json
+high_impact_events.json
+demo-payload.json
+# Python/macOS generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+__MACOSX/
+
+# Core runtime data (retain only the reviewed public event calendar)
+core/*.json
+!core/high_impact_events.json
+core/*.lock
+core/.*.lock
+core/*.log
+core/backup*/
+core/*.backup*
+core/.env
+core/.venv/
