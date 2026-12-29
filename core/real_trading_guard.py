@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -47,7 +49,7 @@ def authorization_status(
     observed_at = now or utc_now()
     payload = load_real_authorization(authorization_file)
     expires_at = parse_datetime(payload.get("expiresAtUTC"))
-    active = bool(payload.get("armed") and expires_at and observed_at < expires_at)
+    active = bool(payload.get("armed") is True and expires_at and observed_at < expires_at)
     reason = "Real authorization active" if active else str(
         payload.get("reason")
         or ("Real authorization expired" if expires_at else "Real authorization not armed")
@@ -132,11 +134,48 @@ def real_entry_allowed(
     status = authorization_status(now=now, authorization_file=authorization_file)
     if not status["armed"]:
         return False, status["reason"]
-    if float(amount) > max_trade_usd:
+    try:
+        if isinstance(amount, bool):
+            raise ValueError("boolean amount")
+        amount = float(amount)
+        if not math.isfinite(amount) or amount <= 0:
+            raise ValueError("nonpositive or nonfinite amount")
+    except (TypeError, ValueError, OverflowError):
+        return False, "Invalid real order amount"
+    try:
+        if isinstance(open_positions, bool):
+            raise ValueError("boolean count")
+        count = float(open_positions)
+        if not math.isfinite(count) or count < 0 or not count.is_integer():
+            raise ValueError("invalid count")
+        open_positions = int(count)
+    except (TypeError, ValueError, OverflowError):
+        return False, "Invalid open position count"
+    if amount > max_trade_usd:
         return False, f"Real margin ${amount:.2f} exceeds ${max_trade_usd:.2f} cap"
-    if int(open_positions) >= max_open_positions:
+    if open_positions >= max_open_positions:
         return False, f"Real position cap reached: {open_positions}/{max_open_positions}"
-    loss = realized_loss_today(history, now=now)
+    # Unknown realized losses must not be interpreted as zero in Real mode.
+    if not isinstance(history, list):
+        return False, "Invalid real trading history"
+    observed_at = now or utc_now()
+    for row in history:
+        if not isinstance(row, dict):
+            return False, "Invalid real trading history row"
+        closed_at = parse_datetime(row.get("closeTimestamp"))
+        if closed_at is None:
+            return False, "Invalid real trading history timestamp"
+        if closed_at.date() != observed_at.date():
+            continue
+        try:
+            if isinstance(row.get("finalPnL"), bool):
+                raise ValueError("boolean PnL")
+            pnl = float(row.get("finalPnL"))
+            if not math.isfinite(pnl):
+                raise ValueError("nonfinite PnL")
+        except (TypeError, ValueError, OverflowError):
+            return False, "Invalid real trading history PnL"
+    loss = realized_loss_today(history, now=observed_at)
     if loss >= daily_loss_limit_usd:
         return False, (
             f"Real daily loss cap reached: ${loss:.2f}/${daily_loss_limit_usd:.2f}"
